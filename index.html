@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KOVE Portfolio // Offline Experience</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tallwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-red': '#ff3b30',
+            'bg-darkest': '#050505',
+            'bg-darker': '#0d0d0d',
+            'bg-dark': '#111111',
+            'text-dim': '#8c8c8c',
+            'text-mid': '#d1d1d1'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+            mono: ['Space Grotesk', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #050505;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1a1a1a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff3b30;
+    }
+
+    @keyframes noise {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-1%, -1%); }
+      20% { transform: translate(-2%, 1%); }
+      30% { transform: translate(1%, -2%); }
+      40% { transform: translate(-1%, 3%); }
+      50% { transform: translate(-2%, 1%); }
+      60% { transform: translate(1%, 2%); }
+      70% { transform: translate(3%, -2%); }
+      80% { transform: translate(-1%, 1%); }
+      90% { transform: translate(2%, -1%); }
+    }
+
+    .cinematic-noise {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' staple='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%2523noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.045;
+      pointer-events: none;
+      animation: noise 0.5s steps(4) infinite;
+    }
+
+    .perspective-container {
+      perspective: 1200px;
+    }
+
+    .glow-spot-red {
+      background: radial-gradient(circle, rgba(255, 59, 48, 0.12) 0%, rgba(255, 59, 48, 0) 75%);
+    }
+
+    .glow-spot-white {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 75%);
+    }
+
+    @keyframes blurReveal {
+      0% {
+        filter: blur(18px);
+        transform: translateY(40px) scale(0.85);
+        opacity: 0;
+      }
+      100% {
+        filter: blur(0px);
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .word-reveal span {
+      display: inline-block;
+      animation: blurReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    .delay-1 { animation-delay: 0.1s !important; }
+    .delay-2 { animation-delay: 0.2s !important; }
+    .delay-3 { animation-delay: 0.3s !important; }
+    .delay-4 { animation-delay: 0.4s !important; }
+    .delay-5 { animation-delay: 0.5s !important; }
+    .delay-6 { animation-delay: 0.6s !important; }
+    .delay-7 { animation-delay: 0.7s !important; }
+
+    /* Custom Cursor styles */
+    #custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s;
+    }
+
+    #custom-cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10001;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+<body class="relative min-h-screen bg-bg-darkest overflow-x-hidden">
+
+  <!-- Cinematic Noise Overlay -->
+  <div class="fixed inset-0 cinematic-noise z-40 pointer-events-none"></div>
+
+  <!-- Interactive Custom Cursor -->
+  <div id="custom-cursor" class="hidden md:block"></div>
+  <div id="custom-cursor-dot" class="hidden md:block"></div>
+
+  <!-- Header Navigation -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-gradient-to-b from-[#050505]/80 to-transparent backdrop-blur-xs py-5 px-6 md:px-12 flex justify-between items-center border-b border-white/5">
+    <div class="flex items-center gap-4">
+      <div onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="cursor-pointer font-bold tracking-[0.25em] text-lg text-white font-display select-none">
+        KOVE<span class="text-brand-red font-extrabold">.</span>
+      </div>
+      <span class="hidden sm:inline-block h-4 w-px bg-white/10"></span>
+      <span class="hidden sm:inline-block text-[9px] font-mono tracking-widest text-[#8c8c8c]">
+        OFFLINE DOCUMENTATION REEL
+      </span>
+    </div>
+    <div class="flex items-center gap-6">
+      <span class="text-[10px] font-mono tracking-widest text-brand-red bg-brand-red/10 border border-brand-red/20 px-3 py-1 rounded-full uppercase">
+        LOCAL_BUILD_STABLE
+      </span>
+      <button onclick="document.getElementById('contact-section').scrollIntoView({ behavior: 'smooth' })" class="bg-white text-black px-5 py-2 rounded-xs font-mono font-bold text-[10px] tracking-widest uppercase hover:bg-brand-red hover:text-white transition-all">
+        CONTACT
+      </button>
+    </div>
+  </header>
+
+  <!-- Act 1: Cinematic Host Greeting -->
+  <section class="relative w-screen h-screen flex flex-col justify-center items-center px-4 overflow-hidden">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-10">
+      <div class="absolute w-[400px] h-[400px] bg-brand-red/5 rounded-full filter blur-[100px] top-1/4 left-1/4"></div>
+      <div class="absolute w-[300px] h-[300px] bg-white/5 rounded-full filter blur-[120px] bottom-1/4 right-1/4"></div>
+    </div>
+
+    <!-- Sequential Titles -->
+    <div id="intro-sequence" class="relative z-20 text-center select-none max-w-5xl">
+      <div id="step-0" class="word-reveal">
+        <span class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display font-black tracking-tight text-white">DESIGN</span>
+      </div>
+      <div id="step-1" class="hidden word-reveal">
+        <span class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display font-black tracking-tight text-[#8c8c8c]">IS NOT</span>
+      </div>
+      <div id="step-2" class="hidden word-reveal">
+        <span class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display font-black tracking-tight text-[#d1d1d1]">JUST</span>
+      </div>
+      <div id="step-3" class="hidden word-reveal">
+        <span class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display font-black tracking-tight text-white">A WEBSITE</span>
+      </div>
+      <div id="step-4" class="hidden word-reveal flex flex-col items-center">
+        <h1 class="text-4xl sm:text-6xl md:text-8xl font-display font-black tracking-tight text-white">
+          IT'S AN <span class="text-brand-red filter drop-shadow-[0_0_30px_rgba(255,59,48,0.4)]">EXPERIENCE</span>
+        </h1>
+        <p class="max-w-xl text-[#8c8c8c] font-light mt-6 text-sm sm:text-base">
+          Esta versión offline de KOVE documenta arquitecturas fluidas de diseño interactivo. Acceso completo del código cinemático local.
+        </p>
+        <button onclick="document.getElementById('morph-section').scrollIntoView({ behavior: 'smooth' })" class="mt-8 bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 text-[10px] font-mono tracking-widest text-white rounded-full uppercase transition-all flex items-center gap-2">
+          EXPLORE THE MATRIX <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Act 2: Morph Typography section -->
+  <section id="morph-section" class="relative min-h-screen bg-bg-darkest flex flex-col justify-center items-center px-6 py-24 border-t border-white/5">
+    <div class="absolute inset-0 glow-spot-red opacity-15 pointer-events-none"></div>
+    <div class="relative z-20 text-center max-w-4xl">
+      <div class="text-[10px] font-mono tracking-widest text-brand-red uppercase mb-4 font-bold">
+        // PHASE 01 // NARRATIVE KINETICS
+      </div>
+      <h2 class="text-xl sm:text-3xl text-text-dim font-light tracking-wide mb-8">
+        WE CREATE
+      </h2>
+      <div class="h-32 sm:h-48 flex justify-center items-center">
+        <h3 id="morphing-val" class="text-5xl sm:text-8xl md:text-9xl font-display font-black tracking-tighter transition-all duration-500 transform scale-100 uppercase">
+          MOTION
+        </h3>
+      </div>
+      <p class="text-xs sm:text-sm text-[#8c8c8c] max-w-lg mx-auto font-light leading-relaxed mt-10">
+        Transformamos la atención pasiva de las interfaces convencionales en emoción interactiva deliberada.
+      </p>
+    </div>
+  </section>
+
+  <!-- Act 3: Capabilities section -->
+  <section id="capabilities-section" class="relative min-h-screen bg-bg-darker px-6 py-24 md:px-12 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-20">
+        <span class="text-[10px] font-mono tracking-widest text-brand-red uppercase font-bold">// PHASE 02 // CAPABILITIES METADATA</span>
+        <h2 class="text-4xl sm:text-6xl font-display font-black text-white mt-3">EXPOSICIÓN DE PILARES.</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+        <!-- Box 1 -->
+        <div class="bg-bg-darkest border border-white/5 p-8 rounded-sm hover:border-brand-red/30 transition-colors">
+          <span class="text-xs font-mono text-brand-red font-bold">0.1 // MOTION DESIGN</span>
+          <h3 class="text-3xl font-display font-bold mt-2 text-white">INTERTACTIVE CORE</h3>
+          <p class="text-sm text-[#8c8c8c] mt-4 leading-relaxed font-light">
+            Modelados de aceleración, osciladores armónicos y trayectorias responsivas bajo tasas estables a 60 FPS mínimos.
+          </p>
+        </div>
+
+        <!-- Box 2 -->
+        <div class="bg-bg-darkest border border-white/5 p-8 rounded-sm hover:border-brand-red/30 transition-colors">
+          <span class="text-xs font-mono text-brand-red font-bold">0.2 // SYSTEMS INTERFACE</span>
+          <h3 class="text-3xl font-display font-bold mt-2 text-white">UI/UX ECOSYSTEM</h3>
+          <p class="text-sm text-[#8c8c8c] mt-4 leading-relaxed font-light">
+            Estructuras tridimensionales basadas en capas de perspectiva real, permitiendo asimilaciones intuitivas de flujos.
+          </p>
+        </div>
+
+        <!-- Box 3 -->
+        <div class="bg-bg-darkest border border-white/5 p-8 rounded-sm hover:border-brand-red/30 transition-colors">
+          <span class="text-xs font-mono text-brand-red font-bold">0.3 // CORE DIRECTING</span>
+          <h3 class="text-3xl font-display font-bold mt-2 text-white">BRAND ARCHITECTURE</h3>
+          <p class="text-sm text-[#8c8c8c] mt-4 leading-relaxed font-light">
+            Filosofía suiza de organización estructurada racionalistamente con riguroso énfasis en el balance de vacíos.
+          </p>
+        </div>
+
+        <!-- Box 4 -->
+        <div class="bg-bg-darkest border border-white/5 p-8 rounded-sm hover:border-brand-red/30 transition-colors">
+          <span class="text-xs font-mono text-brand-red font-bold">0.4 // CODING MATRIX</span>
+          <h3 class="text-3xl font-display font-bold mt-2 text-white">REACTIVE SYSTEMS</h3>
+          <p class="text-sm text-[#8c8c8c] mt-4 leading-relaxed font-light">
+            Optimización absoluta de algoritmos gráficos, integrándonos limpiamente para un renderizado móvil asombroso.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Act 4: Real-time Quantitative Impact metrics -->
+  <section id="impact-section" class="relative min-h-screen bg-bg-darkest flex flex-col justify-center items-center py-24 select-none">
+    <div class="max-w-5xl mx-auto text-center px-6">
+      <span class="text-[10px] font-mono tracking-widest text-[#8c8c8c] block uppercase mb-6">// PHASE 03 // QUANTIFIABLE SIGNALS</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-32 w-full max-w-4xl justify-center">
+        <div>
+          <span class="text-7xl sm:text-8xl md:text-9xl font-display font-black text-white">0.4s</span>
+          <p class="text-xs font-mono tracking-widest text-[#ff3b30] mt-3 uppercase font-bold">TIEMPO PARA CAPTURAR RETENCIÓN.</p>
+        </div>
+        <div>
+          <span class="text-7xl sm:text-8xl md:text-9xl font-display font-black text-white">8.0s</span>
+          <p class="text-xs font-mono tracking-widest text-white mt-3 uppercase font-bold">MEDIDOR DE ATENCIÓN ORDINARIA.</p>
+        </div>
+      </div>
+
+      <div class="mt-24">
+        <h2 class="text-4xl sm:text-6xl md:text-8xl font-display font-black tracking-tight uppercase text-brand-red filter drop-shadow-[0_0_40px_rgba(255,59,48,0.3)]">
+          YOU HAVE ONE CHANCE.
+        </h2>
+        <p class="text-xs font-mono text-[#8c8c8c] uppercase tracking-widest mt-6 max-w-md mx-auto">
+          Nuestra labor offline u online es garantizar que esta señal resulte indeleble.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Act 5: Contact intake formulation -->
+  <section id="contact-section" class="relative min-h-screen bg-[#0d0d0d] flex flex-col justify-center items-center py-24 px-6 border-t border-white/5">
+    <div class="max-w-4xl text-center">
+      <span class="text-[10px] font-mono tracking-widest text-white/50 block uppercase mb-4">READY TO CREATE</span>
+      <h2 class="text-6xl sm:text-8xl md:text-9xl font-display font-black text-brand-red leading-none select-none filter drop-shadow-[0_0_20px_rgba(255,59,48,0.2)]">
+        EXTRAORDINARY?
+      </h2>
+      <div class="mt-12">
+        <p class="text-xs font-mono text-[#8c8c8c] tracking-widest uppercase">
+          DISEÑADO POR KOVE COLLABORATIVE STUDIO © 2026 // CREADO EN SU EXCELENCIA DIGITAL
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Elegant minimalist Footer info -->
+  <footer class="bg-black py-8 border-t border-white/5 text-center px-4">
+    <p class="text-[9px] font-mono tracking-widest text-text-dim uppercase">
+      KOVE DESIGN REEL // INSTANT OFFLINE RUNTIME BUNDLE
+    </p>
+  </footer>
+
+  <script>
+    // 1. Cinematic Sequential Text Transition at first viewport loading load
+    let currentStep = 0;
+    const stepsCount = 5;
+
+    function runIntroSequence() {
+      if (currentStep < stepsCount) {
+        setTimeout(() => {
+          const currentEl = document.getElementById('step-' + currentStep);
+          if (currentEl) {
+            currentEl.classList.remove('hidden');
+            if (currentStep > 0) {
+              const prevEl = document.getElementById('step-' + (currentStep - 1));
+              if (prevEl) prevEl.classList.add('hidden');
+            }
+          }
+          currentStep++;
+          runIntroSequence();
+        }, 1800);
+      }
+    }
+    window.addEventListener('load', () => {
+      runIntroSequence();
+      lucide.createIcons();
+    });
+
+    // 2. Continuous typographic focus morph
+    const morphWords = ["MOTION", "EMOTION", "ATTENTION"];
+    let morphIndex = 0;
+    const morphEl = document.getElementById('morphing-val');
+    setInterval(() => {
+      morphIndex = (morphIndex + 1) % morphWords.length;
+      if (morphEl) {
+        morphEl.style.filter = "blur(12px)";
+        morphEl.style.opacity = "0.2";
+        morphEl.style.transform = "skewX(12deg) scale(0.9)";
+        
+        setTimeout(() => {
+          morphEl.innerText = morphWords[morphIndex];
+          if (morphWords[morphIndex] === "ATTENTION") {
+            syntaxAttention();
+          } else {
+            syntaxStandard();
+          }
+          morphEl.style.filter = "blur(0px)";
+          morphEl.style.opacity = "1";
+          morphEl.style.transform = "skewX(0deg) scale(1)";
+        }, 350);
+      }
+    }, 2800);
+
+    function syntaxAttention() {
+      morphEl.className = "text-5xl sm:text-8xl md:text-9xl lg:text-[10rem] font-display font-black tracking-tighter text-brand-red filter drop-shadow-[0_0_30px_rgba(255,59,48,0.3)] transition-all duration-500 transform uppercase";
+    }
+    function syntaxStandard() {
+      morphEl.className = "text-5xl sm:text-8xl md:text-9xl lg:text-[10rem] font-display font-black tracking-tighter text-white transition-all duration-500 transform uppercase";
+    }
+
+    // 3. Luxurious Custom Cursor Tracking details
+    const cursor = document.getElementById('custom-cursor');
+    const cursorDot = document.getElementById('custom-cursor-dot');
+
+    window.addEventListener('mousemove', (e) => {
+      if (cursor && cursorDot) {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+        
+        cursorDot.style.left = e.clientX + 'px';
+        cursorDot.style.top = e.clientY + 'px';
+      }
+    });
+
+    // Handle clicks and states
+    window.addEventListener('mousedown', () => {
+      if (cursor) cursor.style.transform = "translate(-50%, -50%) scale(0.7)";
+    });
+    window.addEventListener('mouseup', () => {
+      if (cursor) cursor.style.transform = "translate(-50%, -50%) scale(1)";
+    });
+  </script>
+</body>
+</html>
